@@ -1,28 +1,16 @@
-Aquí tienes un **README general**, profesional y completo, que cubre **backend + frontend**, describe decisiones técnicas y explica cómo levantar todo el proyecto.
-Puedes copiarlo tal cual a tu repositorio.
-
----
-
 # 📘 Proyecto: Gestión de Usuarios, Proyectos, Tarifas y Tareas
 
-Este proyecto implementa una solución completa que incluye **backend + frontend**, cumpliendo el siguiente requerimiento:
-
-* Diseñar una **base de datos** para manejar usuarios, proyectos, tarifas por proyecto y tareas.
-* Construir una **API REST** que permita obtener el **listado de tareas de un usuario**, junto con el proyecto y el valor calculado.
-* Crear una **vista web** donde se visualice ese listado.
-
-El objetivo es mostrar una arquitectura simple pero sólida, con buenas prácticas, tipado estricto, documentación y datos de prueba.
+Este proyecto implementa una solución completa con **backend (Node + Fastify + PostgreSQL)** y **frontend (React)**.
+La aplicación permite gestionar usuarios, proyectos, tarifas y tareas, y visualizar el listado de tareas de un usuario junto con el proyecto y el valor calculado.
 
 ---
 
-# 📂 Estructura del proyecto
+# 📂 Estructura del repositorio
 
 ```
 /project-root
-   /backend
-      ...código del API
-   /frontend
-      ...vista web o documentación visual
+   /backend        → API REST con Fastify + TypeORM + PostgreSQL
+   /frontend       → Aplicación web en React
    README.md
 ```
 
@@ -32,82 +20,89 @@ El objetivo es mostrar una arquitectura simple pero sólida, con buenas práctic
 
 ## 🔹 Backend
 
-* **Node.js + TypeScript** — ejecución robusta con tipado estricto.
-* **Fastify** — servidor HTTP de alto rendimiento.
-* **PostgreSQL** — base de datos relacional confiable y con gran capacidad para relaciones complejas.
-* **TypeORM** — ORM para entidades, migraciones y seed data.
+* **Node.js + TypeScript** — tipado estricto y mantenible.
+* **Fastify** — framework web rápido y moderno.
+* **PostgreSQL** — base de datos robusta ideal para relaciones complejas.
+* **TypeORM** — entidades, migraciones y seeds.
+* **Swagger (Fastify-Swagger)** — documentación automática.
 * **dotenv** — manejo de variables de entorno.
-* **Swagger (Fastify-Swagger)** — documentación automática y vista web para la API.
 
-## 🔹 Frontend
+## 🔹 Frontend (React)
 
-Dependiendo de tu implementación, aquí puedes ajustar, pero generalmente:
-
-* **HTML + CSS + JS** o **framework ligero**
-* **Swagger UI** o componente web para consumir el endpoint principal.
+* **React + Vite** (o CRA, según tu proyecto) — interfaz rápida y modular.
+* **Axios o fetch** — consumo del backend.
+* **Tailwind / CSS Modules / Styled Components** (según tu implementación).
+* **Componentes reutilizables** y separación por vistas y servicios.
 
 ---
 
 # 🗄️ Diseño de la base de datos
 
-El modelo relacional cumple con la necesidad principal:
-**un usuario puede estar en múltiples proyectos y tener tarifas distintas por proyecto**, además de registrar tareas.
+El modelo relacional resuelve el requerimiento:
 
-### Tablas principales:
+> Un usuario puede estar en varios proyectos y tener tarifas distintas en cada uno, además de registrar tareas.
 
-1. **users**
-2. **projects**
-3. **user_project_rates** *(tabla puente con la tarifa)*
-4. **tasks** (relacionadas a usuario + proyecto)
+### Tablas
 
-### Relaciones clave:
+* **users**
+* **projects**
+* **user_project_rates** (tabla puente con tarifa)
+* **tasks**
 
-* User ↔ Project = **muchos a muchos** con datos adicionales → `user_project_rates`
-* User 1 → N Tasks
-* Project 1 → N Tasks
+### Relaciones
+
+* Users ↔ Projects = **many-to-many**, pero con información adicional (tarifa) → tabla intermedia
+* Users 1 → N Tasks
+* Projects 1 → N Tasks
+
+Esta estructura permite consultar en una sola solicitud:
+**usuario → tareas → proyecto → tarifa → valor total**.
 
 ---
 
 # 🌱 Seed Data
 
-El backend incluye **datos seed** que cargan automáticamente:
+El backend incluye un sistema de **seeds** que:
 
-* Usuarios de ejemplo
-* Proyectos
-* Tarifas por usuario/proyecto
-* Tareas con horarios válidos
+* Carga usuarios de ejemplo
+* Crea proyectos
+* Inserta las tarifas por usuario/proyecto
+* Genera tareas realistas
 
-Esto permite levantar el sistema y probarlo inmediatamente sin crear datos manualmente.
+Beneficios:
+
+* Permite probar el sistema sin crear datos manualmente
+* Garantiza consistencia en las relaciones
+* Deja el entorno listo en segundos para cualquier desarrollador
 
 ---
 
 # 🔌 API REST
 
-La arquitectura del backend está organizada por capas:
+### Arquitectura en capas:
 
-* **Routes**: definen endpoints
-* **Controllers**: validan inputs
-* **Services**: lógica de negocio
-* **Entities**: mapeo a tablas de BD
+* **Routes** → definen endpoints
+* **Controllers** → validan datos
+* **Services** → lógica de negocio
+* **Entities** → esquema de base de datos
 
-### Endpoint principal del ejercicio:
+### Endpoint principal:
 
 ```
 GET /api/v1/users/:id/tasks
 ```
 
-Este endpoint retorna:
+Devuelve:
 
-* Información de cada tarea
-* Proyecto asociado
-* Tarifa del usuario en ese proyecto
-* **Valor total calculado** (horas * tarifa)
+* Tarea
+* Proyecto
+* Tarifa del usuario
+* Horas trabajadas
+* **Valor total** (horas × tarifa)
 
-Incluye filtros opcionales como fechas, paginación u orden.
+### Documentación API (Swagger)
 
-### Documentación
-
-Swagger disponible en:
+Disponible en:
 
 ```
 /docs
@@ -115,23 +110,40 @@ Swagger disponible en:
 
 ---
 
-# 🌐 Vista Web (Frontend)
+# 🌐 Frontend (React)
 
-El frontend se encarga de:
+El frontend en React se encarga de:
 
 * Consumir el endpoint `GET /api/v1/users/:id/tasks`
-* Mostrar las tareas del usuario junto con:
+* Mostrar el listado de tareas en una tabla o lista
+* Mostrar información enriquecida:
 
-  * Proyecto
+  * Nombre de proyecto
+  * Fecha de inicio y fin
   * Horas trabajadas
-  * Tarifa
-  * Valor total
+  * Tarifa aplicada
+  * Total calculado
 
-La vista está pensada para que **el equipo técnico** pueda validar el comportamiento de la API, no como un producto final.
+### Estructura típica:
+
+```
+/src
+   /components
+   /pages
+   /services  → cliente axios/fetch
+   /hooks
+   /styles
+```
+
+### Flujo del frontend:
+
+1. El componente principal llama al **servicio de API**.
+2. La API devuelve un JSON con tareas + proyecto + tarifa.
+3. React renderiza la información en pantalla de forma clara.
 
 ---
 
-# ▶️ Instrucciones para correr el proyecto
+# ▶️ Cómo correr el proyecto
 
 ## 1️⃣ Clonar el repositorio
 
@@ -144,16 +156,12 @@ cd project-root
 
 ## 2️⃣ Levantar el backend
 
-### Instalar dependencias:
-
 ```bash
 cd backend
 npm install
 ```
 
-### Configurar variables de entorno:
-
-Crear un archivo `.env` basado en `.env.example`:
+Configurar `.env` (basado en `.env.example`):
 
 ```
 DB_HOST=localhost
@@ -164,31 +172,31 @@ DB_NAME=practica
 PORT=3000
 ```
 
-### Ejecutar migraciones:
+Ejecutar migraciones:
 
 ```bash
 npm run migration:run
 ```
 
-### Cargar seeds:
+Cargar seed data:
 
 ```bash
 npm run seed
 ```
 
-### Iniciar servidor:
+Iniciar servidor:
 
 ```bash
 npm run dev
 ```
 
-El backend quedará en:
+Backend disponible en:
 
 ```
 http://localhost:3000
 ```
 
-Documentación API:
+Documentación:
 
 ```
 http://localhost:3000/docs
@@ -198,36 +206,40 @@ http://localhost:3000/docs
 
 ## 3️⃣ Levantar el frontend
 
-Dependiendo de tu implementación:
-
 ```bash
 cd frontend
 npm install
 npm run dev
 ```
 
-O abrir el archivo `index.html` directamente.
+El frontend generalmente quedará en:
+
+```
+http://localhost:5173
+```
+
+(o el puerto que defina Vite)
 
 ---
 
-# 🔄 Cómo interactúan los componentes
+# 🔄 Interacción del sistema
 
-1. El **frontend** o cualquier cliente hace una petición HTTP.
-2. La **API Fastify** recibe la solicitud y la pasa al controller.
-3. El **controller** valida parámetros y llama al service.
-4. El **service** usa **TypeORM** para consultar PostgreSQL.
-5. Se unen tareas, proyectos y tarifas, se calcula el valor total.
-6. El backend responde con un JSON listo para mostrar en el frontend.
+1. **React** realiza una petición al backend.
+2. El backend recibe la solicitud y usa **TypeORM** para consultar PostgreSQL.
+3. Se unen tareas, proyectos y tarifas.
+4. El backend calcula el valor total de cada tarea.
+5. La API responde con un JSON completo.
+6. React renderiza ese contenido en pantalla.
 
 ---
 
-# 🧪 Testing manual
+# 🧪 Pruebas manuales
 
-Puedes probar el endpoint principal desde:
+Puedes probar la API desde:
 
-* Swagger UI
-* Postman
-* Desde la propia vista web del frontend
+* Swagger
+* Frontend
+* Postman / Insomnia
 
 Ejemplo:
 
@@ -235,36 +247,36 @@ Ejemplo:
 GET /api/v1/users/1/tasks
 ```
 
-Devolverá un JSON con todas las tareas del usuario 1.
-
 ---
 
 # 📦 Scripts útiles
 
 ### Backend
 
-| Comando                      | Acción                                 |
-| ---------------------------- | -------------------------------------- |
-| `npm run dev`                | Levanta el servidor en modo desarrollo |
-| `npm run build`              | Compila TypeScript a JavaScript        |
-| `npm run migration:run`      | Ejecuta migraciones                    |
-| `npm run seed`               | Carga datos de prueba                  |
-| `npm run migration:generate` | Genera una nueva migración             |
+| Comando                 | Función                     |
+| ----------------------- | --------------------------- |
+| `npm run dev`           | Inicia servidor en modo dev |
+| `npm run build`         | Compila TypeScript          |
+| `npm run migration:run` | Ejecuta migraciones         |
+| `npm run seed`          | Inserta datos de ejemplo    |
 
 ### Frontend
 
-(Depende del framework, ajustar según tu caso)
+| Comando           | Función                        |
+| ----------------- | ------------------------------ |
+| `npm run dev`     | Levanta servidor de desarrollo |
+| `npm run build`   | Compila la app                 |
+| `npm run preview` | Previsualiza build             |
 
 ---
 
-# 📝 Conclusiones
+# 🎯 Conclusión
 
-Este proyecto demuestra:
+Esta solución completa incluye:
 
-* Diseño de base de datos relacional correcto
-* Implementación de API REST modular y escalable
-* Uso de TypeScript para seguridad y mantenibilidad
-* Seed data para testing rápido
-* Documentación integrada con Swagger
-* Vista web funcional para validar los resultados
+* Backend modular, tipado y escalable
+* Base de datos relacional sólida con relaciones correctas
+* Seeds para testing inmediato
+* API documentada
+* Frontend en React para visualizar el flujo completo
 
